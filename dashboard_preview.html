@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Personal Finance</title>
+    <style>
+        :root {
+            /* --- BASE COLORS --- */
+            --bg-app: #000000;
+            --bg-card: #1C1C1E;
+            --bg-card-hover: #2C2C2E;
+            --bg-sidebar: #121212;
+            
+            /* --- TYPOGRAPHY COLORS --- */
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            
+            /* --- DATA COLORS --- */
+            --color-income: #30D158;   /* Neon Mint */
+            --color-brand: #0A84FF;    /* iOS Blue */
+            --color-warning: #FF9F0A;  /* Amber */
+            
+            /* --- LAYOUT --- */
+            --radius-l: 24px;
+            --border-subtle: 1px solid rgba(255, 255, 255, 0.12);
+            --font-main: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: var(--border-subtle);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logoMark {
+            width: 32px;
+            height: 32px;
+            background: var(--color-brand);
+            border-radius: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+        .nav-item.active { background: rgba(10, 132, 255, 0.15); color: var(--color-brand); }
+
+        .user-section {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px; height: 40px; background: #333; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 600;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 48px;
+            max-width: 1400px;
+        }
+
+        header { margin-bottom: 48px; }
+        header h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+        .date { color: var(--text-secondary); font-size: 16px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .grid-main { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .grid-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-l);
+            padding: 32px;
+            border: var(--border-subtle);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-4px); background: var(--bg-card-hover); }
+
+        .label { font-size: 13px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.05em; display: block; margin-bottom: 8px; }
+        
+        /* Net Worth Specifics */
+        .big-value { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+        .trend { background: rgba(48, 209, 88, 0.15); color: var(--color-income); padding: 6px 12px; border-radius: 100px; font-size: 14px; font-weight: 600; float: right; }
+
+        /* Transactions */
+        .transaction-row {
+            display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .icon-wrapper {
+            width: 48px; height: 48px; border-radius: 14px; background: #2C2C2E;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 16px;
+        }
+        .merchant { font-weight: 600; font-size: 15px; }
+        .category { color: var(--text-secondary); font-size: 13px; }
+        .amount { margin-left: auto; font-weight: 600; font-feature-settings: "tnum"; }
+
+        /* Chart Bars */
+        .chart-container { display: flex; align-items: flex-end; gap: 4px; height: 60px; margin-top: 32px; }
+        .bar { flex: 1; background: #333; border-radius: 4px; transition: height 0.5s; }
+        .bar.active { background: var(--color-brand); }
+
+        .progress-bg { height: 6px; background: #333; border-radius: 100px; margin-top: 16px; width: 100%; }
+        .progress-fill { height: 100%; background: var(--color-warning); border-radius: 100px; width: 65%; }
+
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logoMark"></div>
+            <span>Vault</span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active"><span>􀎟</span> Dashboard</a>
+            <a href="#" class="nav-item"><span>􀖀</span> Transactions</a>
+            <a href="#" class="nav-item"><span>􀐬</span> Investments</a>
+            <a href="#" class="nav-item"><span>􀎞</span> Budget</a>
+            <a href="#" class="nav-item"><span>􀈄</span> Settings</a>
+        </nav>
+        <div class="user-section">
+            <div class="avatar">EM</div>
+            <div>
+                <div style="font-size: 14px; font-weight: 600;">Eman Chan</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Pro Member</div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header>
+            <div class="date">Tuesday, November 19</div>
+            <h1>Welcome back, Eman</h1>
+        </header>
+
+        <div class="grid-main">
+            <!-- LEFT COLUMN -->
+            <div>
+                <!-- Net Worth -->
+                <div class="card">
+                    <span class="trend">▲ 4.2%</span>
+                    <span class="label">TOTAL NET WORTH</span>
+                    <div class="big-value">$142,893.00</div>
+                    <div class="chart-container">
+                        <div class="bar" style="height: 40%"></div>
+                        <div class="bar" style="height: 45%"></div>
+                        <div class="bar" style="height: 35%"></div>
+                        <div class="bar" style="height: 50%"></div>
+                        <div class="bar" style="height: 55%"></div>
+                        <div class="bar" style="height: 60%"></div>
+                        <div class="bar" style="height: 75%"></div>
+                        <div class="bar" style="height: 65%"></div>
+                        <div class="bar" style="height: 80%"></div>
+                        <div class="bar" style="height: 70%"></div>
+                        <div class="bar" style="height: 90%"></div>
+                        <div class="bar active" style="height: 100%"></div>
+                    </div>
+                </div>
+
+                <!-- Sub Grid -->
+                <div class="grid-sub">
+                    <div class="card">
+                        <span class="label">SPENT THIS MONTH</span>
+                        <div style="font-size: 32px; font-weight: 700; margin-top: 8px;">$2,405</div>
+                        <div class="progress-bg">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 8px;">65% of budget</div>
+                    </div>
+                    <div class="card">
+                        <span class="label">INVESTMENTS</span>
+                        <div style="font-size: 32px; font-weight: 700; margin-top: 8px; color: var(--color-income)">+$842</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">Last 30 days</div>
+                    </div>
+                    <div class="card">
+                        <span class="label">SUBSCRIPTIONS</span>
+                        <div style="font-size: 32px; font-weight: 700; margin-top: 8px;">$142</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">3 renewing soon</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 24px;">
+                    <span class="label">RECENT TRANSACTIONS</span>
+                    <span style="color: var(--color-brand); font-size: 14px; font-weight: 600; cursor: pointer;">View All</span>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="icon-wrapper">🥬</div>
+                    <div>
+                        <div class="merchant">Whole Foods Market</div>
+                        <div class="category">Groceries</div>
+                    </div>
+                    <div class="amount" style="color: inherit;">-$42.50</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="icon-wrapper">🚗</div>
+                    <div>
+                        <div class="merchant">Uber Ride</div>
+                        <div class="category">Transport</div>
+                    </div>
+                    <div class="amount" style="color: inherit;">-$18.20</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="icon-wrapper">🎵</div>
+                    <div>
+                        <div class="merchant">Spotify Premium</div>
+                        <div class="category">Subscription</div>
+                    </div>
+                    <div class="amount" style="color: inherit;">-$12.99</div>
+                </div>
+
+                <div class="transaction-row">
+                    <div class="icon-wrapper">💰</div>
+                    <div>
+                        <div class="merchant">Salary Deposit</div>
+                        <div class="category">Income</div>
+                    </div>
+                    <div class="amount" style="color: var(--color-income);">+$4,200.00</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+</body>
+</html>

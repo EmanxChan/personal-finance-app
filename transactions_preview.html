@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Transactions</title>
+    <style>
+        :root {
+            /* --- MIDNIGHT GLASS THEME --- */
+            --bg-app: #000000;
+            --bg-card: #1C1C1E;
+            --bg-card-hover: #2C2C2E;
+            --bg-sidebar: #121212;
+            
+            /* --- TYPOGRAPHY --- */
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #48484A;
+            
+            /* --- PALETTE --- */
+            --color-income: #30D158;   /* Neon Mint */
+            --color-expense: #FF453A;  /* Soft Red */
+            --color-brand: #0A84FF;    /* iOS Blue */
+            --color-warning: #FF9F0A;  /* Amber */
+            
+            /* --- UI --- */
+            --radius-l: 24px;
+            --radius-m: 16px;
+            --border-subtle: 1px solid rgba(255, 255, 255, 0.12);
+            --font-main: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", sans-serif;
+            --font-mono: "SF Mono", "Menlo", monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: var(--border-subtle);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-brand), #0055FF);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(10, 132, 255, 0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(4px); }
+        .nav-item.active { background: rgba(10, 132, 255, 0.15); color: var(--color-brand); }
+        .nav-icon { font-size: 20px; }
+
+        .user-section {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px; height: 40px; background: #333; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 48px 64px;
+            max-width: 1600px;
+        }
+
+        header { margin-bottom: 48px; display: flex; justify-content: space-between; align-items: flex-end; }
+        header h1 { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 4px; }
+        .date { color: var(--text-secondary); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        .header-actions { display: flex; gap: 12px; }
+        .header-actions button {
+            background: var(--bg-card);
+            border: var(--border-subtle);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .header-actions button.primary { background: var(--color-brand); border-color: var(--color-brand); }
+        .header-actions button:hover { transform: translateY(-2px); }
+
+        /* --- TRANSACTIONS TABLE --- */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-l);
+            border: var(--border-subtle);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 60px 2fr 1.5fr 1fr 120px;
+            padding: 16px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tx-row {
+            display: grid;
+            grid-template-columns: 60px 2fr 1.5fr 1fr 120px;
+            padding: 20px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            align-items: center;
+            transition: background 0.2s;
+        }
+        .tx-row:hover { background: var(--bg-card-hover); }
+
+        .icon-box { width: 40px; height: 40px; border-radius: 12px; background: #2C2C2E; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        
+        .tx-merchant { font-weight: 600; font-size: 15px; color: var(--text-primary); }
+        .tx-date { font-size: 13px; color: var(--text-tertiary); }
+        .tx-cat-badge { 
+            display: inline-block; padding: 6px 12px; border-radius: 8px; 
+            font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.08); color: var(--text-secondary); 
+        }
+        .tx-amount { font-weight: 700; font-size: 15px; font-feature-settings: "tnum"; text-align: right; }
+
+        /* Search Bar */
+        .search-bar {
+            background: var(--bg-card);
+            border: var(--border-subtle);
+            padding: 16px 24px;
+            border-radius: 100px;
+            width: 100%;
+            max-width: 400px;
+            color: white;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 32px;
+        }
+        .search-bar:focus { border-color: var(--color-brand); box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.2); }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark"></div>
+            <span>Vault</span>
+        </div>
+        <nav>
+            <a href="/?page=dashboard" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a>
+            <a href="/?page=transactions" class="nav-item active"><span class="nav-icon">💳</span> Transactions</a>
+            <a href="#" class="nav-item"><span class="nav-icon">📈</span> Investing</a>
+            <a href="#" class="nav-item"><span class="nav-icon">💰</span> Budget</a>
+            <a href="#" class="nav-item"><span class="nav-icon">🎯</span> Goals</a>
+        </nav>
+        <div class="user-section">
+            <div class="avatar">EM</div>
+            <div>
+                <div style="font-size: 14px; font-weight: 600;">Eman Chan</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Pro Member</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main">
+        <header>
+            <div>
+                <div class="date">Accounts • All Time</div>
+                <h1>Transactions</h1>
+            </div>
+            <div class="header-actions">
+                <button>Export CSV</button>
+                <button class="primary">+ Add New</button>
+            </div>
+        </header>
+
+        <input type="text" class="search-bar" placeholder="Search merchants, categories, or tags...">
+
+        <div class="card">
+            <div class="table-header">
+                <div></div>
+                <div>Merchant</div>
+                <div>Category</div>
+                <div>Date</div>
+                <div style="text-align: right;">Amount</div>
+            </div>
+            
+            <div id="tx-list">
+                <!-- JS will populate this -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // MOCK DATA
+        const transactions = [
+            { date: 'Nov 18', desc: 'WALMART SUPERCENTER', category: 'Groceries', amount: 67.23, icon: '🥬' },
+            { date: 'Nov 16', desc: 'SHELL OIL', category: 'Gas & Fuel', amount: 52.18, icon: '⛽️' },
+            { date: 'Nov 14', desc: 'AMAZON.COM', category: 'Shopping', amount: 143.67, icon: '📦' },
+            { date: 'Nov 12', desc: 'CHIPOTLE MEXICAN GRILL', category: 'Food & Drink', amount: 18.45, icon: '🌯' },
+            { date: 'Nov 10', desc: 'SPOTIFY PREMIUM', category: 'Subscription', amount: 12.99, icon: '🎵' },
+            { date: 'Nov 08', desc: 'UBER RIDE', category: 'Transport', amount: 24.50, icon: '🚗' },
+            { date: 'Nov 05', desc: 'PAYROLL DEPOSIT', category: 'Income', amount: -4200.00, icon: '💰' },
+            { date: 'Nov 03', desc: 'APPLE.COM/BILL', category: 'Electronics', amount: 9.99, icon: '🍎' },
+            { date: 'Nov 01', desc: 'TRADER JOES', category: 'Groceries', amount: 85.12, icon: '🥦' },
+            { date: 'Oct 29', desc: 'STARBUCKS', category: 'Coffee', amount: 6.45, icon: '☕️' },
+            { date: 'Oct 28', desc: 'DELTA AIR LINES', category: 'Travel', amount: 342.10, icon: '✈️' },
+            { date: 'Oct 25', desc: 'NETFLIX.COM', category: 'Subscription', amount: 15.99, icon: '📺' },
+            { date: 'Oct 22', desc: 'EXXON MOBIL', category: 'Gas & Fuel', amount: 48.00, icon: '⛽️' },
+            { date: 'Oct 20', desc: 'TARGET', category: 'Shopping', amount: 124.55, icon: '🎯' },
+            { date: 'Oct 15', desc: 'PAYROLL DEPOSIT', category: 'Income', amount: -4200.00, icon: '💰' },
+        ];
+
+        const container = document.getElementById('tx-list');
+
+        transactions.forEach(tx => {
+            const isIncome = tx.category === 'Income';
+            const amountStr = isIncome ? `+$${Math.abs(tx.amount).toFixed(2)}` : `-$${tx.amount.toFixed(2)}`;
+            const color = isIncome ? 'var(--color-income)' : 'inherit';
+            
+            const div = document.createElement('div');
+            div.className = 'tx-row';
+            div.innerHTML = `
+                <div class="icon-box">${tx.icon}</div>
+                <div>
+                    <div class="tx-merchant">${tx.desc}</div>
+                </div>
+                <div>
+                    <span class="tx-cat-badge">${tx.category}</span>
+                </div>
+                <div class="tx-date">${tx.date}</div>
+                <div class="tx-amount" style="color: ${color}">${amountStr}</div>
+            `;
+            container.appendChild(div);
+        });
+    </script>
+</body>
+</html>

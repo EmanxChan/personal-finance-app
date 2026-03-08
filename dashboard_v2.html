@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault - Personal Finance</title>
+    <style>
+        :root {
+            /* --- MIDNIGHT GLASS THEME --- */
+            --bg-app: #000000;
+            --bg-card: #1C1C1E;
+            --bg-card-hover: #2C2C2E;
+            --bg-sidebar: #121212;
+            
+            /* --- TYPOGRAPHY --- */
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --text-tertiary: #48484A;
+            
+            /* --- PALETTE --- */
+            --color-income: #30D158;   /* Neon Mint */
+            --color-expense: #FF453A;  /* Soft Red */
+            --color-brand: #0A84FF;    /* iOS Blue */
+            --color-warning: #FF9F0A;  /* Amber */
+            --color-purple: #BF5AF2;
+            
+            /* --- UI --- */
+            --radius-l: 24px;
+            --radius-m: 16px;
+            --border-subtle: 1px solid rgba(255, 255, 255, 0.12);
+            --font-main: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", sans-serif;
+            --font-mono: "SF Mono", "Menlo", monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: var(--border-subtle);
+            padding: 32px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 48px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--color-brand), #0055FF);
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(10, 132, 255, 0.3);
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(4px); }
+        .nav-item.active { background: rgba(10, 132, 255, 0.15); color: var(--color-brand); }
+        .nav-icon { font-size: 20px; }
+
+        .user-section {
+            margin-top: auto;
+            padding-top: 24px;
+            border-top: var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px; height: 40px; background: #333; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main {
+            margin-left: 280px;
+            flex: 1;
+            padding: 48px 64px;
+            max-width: 1600px;
+        }
+
+        header { margin-bottom: 48px; display: flex; justify-content: space-between; align-items: flex-end; }
+        header h1 { font-size: 42px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 4px; }
+        .date { color: var(--text-secondary); font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        .header-actions button {
+            background: var(--bg-card);
+            border: var(--border-subtle);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .header-actions button:hover { background: var(--bg-card-hover); }
+
+        /* --- GRID SYSTEM --- */
+        .grid-main { display: grid; grid-template-columns: 2fr 1.2fr; gap: 32px; }
+        .grid-sub { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+
+        /* --- CARDS --- */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-l);
+            padding: 32px;
+            border: var(--border-subtle);
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.5); border-color: rgba(255,255,255,0.2); }
+
+        .label { font-size: 12px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 12px; }
+        
+        /* Net Worth Stylings */
+        .big-value { font-size: 72px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; background: linear-gradient(to bottom, #fff, #aaa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .trend-badge {
+            background: rgba(48, 209, 88, 0.15); color: var(--color-income); padding: 6px 12px;
+            border-radius: 100px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        /* Chart Bars (CSS Only) */
+        .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; margin-top: 32px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .bar-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; group; position: relative; }
+        .bar { width: 100%; background: #333; border-radius: 4px; transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden; }
+        .bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent); }
+        .bar.active { background: var(--color-brand); box-shadow: 0 0 20px rgba(10, 132, 255, 0.4); }
+        .bar-label { font-size: 10px; color: var(--text-secondary); text-align: center; }
+        
+        /* Donut Chart (CSS Conic Gradient) */
+        .donut-chart {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: conic-gradient(
+                var(--color-brand) 0% 45%,
+                var(--color-purple) 45% 70%,
+                var(--color-warning) 70% 85%,
+                #333 85% 100%
+            );
+            position: relative;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .donut-hole { width: 80%; height: 80%; background: var(--bg-card); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* List Items */
+        .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .tx-row { display: flex; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.2s; border-radius: 12px; padding: 12px; margin: 0 -12px; }
+        .tx-row:hover { background: rgba(255,255,255,0.03); }
+        
+        .icon-box { width: 48px; height: 48px; border-radius: 14px; background: #2C2C2E; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-right: 16px; }
+        .tx-details { flex: 1; }
+        .tx-merchant { font-weight: 600; font-size: 15px; color: var(--text-primary); }
+        .tx-cat { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+        .tx-amount { font-weight: 700; font-size: 15px; font-feature-settings: "tnum"; }
+        .tx-date { font-size: 12px; color: var(--text-tertiary); text-align: right; margin-top: 4px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark"></div>
+            <span>Vault</span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active"><span class="nav-icon">📊</span> Dashboard</a>
+            <a href="#" class="nav-item"><span class="nav-icon">💳</span> Transactions</a>
+            <a href="#" class="nav-item"><span class="nav-icon">📈</span> Investing</a>
+            <a href="#" class="nav-item"><span class="nav-icon">💰</span> Budget</a>
+            <a href="#" class="nav-item"><span class="nav-icon">🎯</span> Goals</a>
+        </nav>
+        <div class="user-section">
+            <div class="avatar">EM</div>
+            <div>
+                <div style="font-size: 14px; font-weight: 600;">Eman Chan</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Pro Member</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main">
+        <header>
+            <div>
+                <div class="date">Tuesday, November 19</div>
+                <h1>Good Morning, Eman</h1>
+            </div>
+            <div class="header-actions">
+                <button>+ Add Account</button>
+            </div>
+        </header>
+
+        <div class="grid-main">
+            <!-- LEFT COLUMN -->
+            <div>
+                <!-- NET WORTH CARD -->
+                <div class="card" style="min-height: 320px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <span class="label">TOTAL NET WORTH</span>
+                            <div class="trend-badge">▲ 4.2%</div>
+                        </div>
+                        <div class="big-value">$142,893.00</div>
+                    </div>
+                    
+                    <div class="bar-chart">
+                        <!-- Generating some mock bars for the visual -->
+                        <div class="bar-col"><div class="bar" style="height: 40%"></div><div class="bar-label">J</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 45%"></div><div class="bar-label">F</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 35%"></div><div class="bar-label">M</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 50%"></div><div class="bar-label">A</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 55%"></div><div class="bar-label">M</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 60%"></div><div class="bar-label">J</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 75%"></div><div class="bar-label">J</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 65%"></div><div class="bar-label">A</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 80%"></div><div class="bar-label">S</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 70%"></div><div class="bar-label">O</div></div>
+                        <div class="bar-col"><div class="bar" style="height: 90%"></div><div class="bar-label">N</div></div>
+                        <div class="bar-col"><div class="bar active" style="height: 100%"></div><div class="bar-label" style="color: white; font-weight: bold;">D</div></div>
+                    </div>
+                </div>
+
+                <!-- SUB GRID -->
+                <div class="grid-sub">
+                    <!-- MONTHLY SPEND -->
+                    <div class="card">
+                        <span class="label">NOVEMBER SPENDING</span>
+                        <div style="font-size: 32px; font-weight: 700; margin-top: 8px; margin-bottom: 4px;">$2,405</div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">vs $2,100 avg</div>
+                        
+                        <div style="margin-top: 24px; height: 6px; background: #333; border-radius: 100px; overflow: hidden;">
+                            <div style="width: 110%; background: var(--color-warning); height: 100%;"></div>
+                        </div>
+                        <div style="text-align: right; font-size: 11px; font-weight: 700; margin-top: 6px; color: var(--color-warning);">110% OF BUDGET</div>
+                    </div>
+
+                    <!-- INVESTMENTS -->
+                    <div class="card">
+                        <span class="label">INVESTMENT PORTFOLIO</span>
+                        <div style="display: flex; align-items: center; gap: 16px; margin-top: 16px;">
+                            <div class="donut-chart">
+                                <div class="donut-hole">
+                                    <span style="font-size: 10px; color: var(--text-secondary);">YTD</span>
+                                    <span style="font-size: 16px; font-weight: 700; color: var(--color-income);">+12%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="font-size: 13px; font-weight: 600; color: var(--color-brand); margin-bottom: 4px;">● Stocks</div>
+                                <div style="font-size: 13px; font-weight: 600; color: var(--color-purple); margin-bottom: 4px;">● Crypto</div>
+                                <div style="font-size: 13px; font-weight: 600; color: var(--color-warning);">● Cash</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CASH FLOW -->
+                    <div class="card">
+                        <span class="label">CASH FLOW</span>
+                        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 14px; color: var(--text-secondary);">In</span>
+                                <span style="font-size: 14px; font-weight: 700; color: var(--color-income);">+$8,240</span>
+                            </div>
+                            <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 14px; color: var(--text-secondary);">Out</span>
+                                <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">-$2,405</span>
+                            </div>
+                            <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="font-size: 14px; color: var(--text-secondary);">Net</span>
+                                <span style="font-size: 14px; font-weight: 700; color: var(--color-brand);">+$5,835</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN (TRANSACTIONS) -->
+            <div class="card">
+                <div class="list-header">
+                    <span class="label" style="margin:0;">RECENT ACTIVITY</span>
+                    <span style="color: var(--color-brand); font-size: 13px; font-weight: 600; cursor: pointer;">View All</span>
+                </div>
+
+                <div id="transaction-list">
+                    <!-- Transactions will be injected here by JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // RAW DATA FROM USER CSV (Sampled)
+        const rawData = [
+            { date: '11/18/2025', desc: 'WALMART SUPERCENTER', category: 'Groceries', amount: 67.23, icon: '🥬' },
+            { date: '11/16/2025', desc: 'SHELL OIL', category: 'Gas & Fuel', amount: 52.18, icon: '⛽️' },
+            { date: '11/14/2025', desc: 'AMAZON.COM', category: 'Shopping', amount: 143.67, icon: '📦' },
+            { date: '11/12/2025', desc: 'CHIPOTLE MEXICAN GRILL', category: 'Food & Drink', amount: 18.45, icon: '🌯' },
+            { date: '11/10/2025', desc: 'SPOTIFY PREMIUM', category: 'Subscription', amount: 12.99, icon: '🎵' },
+            { date: '11/08/2025', desc: 'UBER RIDE', category: 'Transport', amount: 24.50, icon: '🚗' },
+            { date: '11/05/2025', desc: 'PAYROLL DEPOSIT', category: 'Income', amount: -4200.00, icon: '💰' },
+            { date: '11/03/2025', desc: 'APPLE.COM/BILL', category: 'Electronics', amount: 9.99, icon: '🍎' },
+            { date: '11/01/2025', desc: 'TRADER JOES', category: 'Groceries', amount: 85.12, icon: '🥦' },
+            { date: '10/29/2025', desc: 'STARBUCKS', category: 'Coffee', amount: 6.45, icon: '☕️' },
+        ];
+
+        const listContainer = document.getElementById('transaction-list');
+
+        rawData.forEach(tx => {
+            // Logic: In the CSV provided, expenses were positive numbers.
+            // We will format them: if category is Income, make it green and +, else red/white and -
+            
+            let isIncome = tx.category === 'Income';
+            let displayAmount = isIncome ? `+$${Math.abs(tx.amount).toFixed(2)}` : `-$${tx.amount.toFixed(2)}`;
+            let color = isIncome ? 'var(--color-income)' : 'inherit';
+
+            const row = document.createElement('div');
+            row.className = 'tx-row';
+            row.innerHTML = `
+                <div class="icon-box">${tx.icon}</div>
+                <div class="tx-details">
+                    <div class="tx-merchant">${tx.desc}</div>
+                    <div class="tx-cat">${tx.category}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="tx-amount" style="color: ${color}">${displayAmount}</div>
+                    <div class="tx-date">${tx.date}</div>
+                </div>
+            `;
+            listContainer.appendChild(row);
+        });
+    </script>
+</body>
+</html>

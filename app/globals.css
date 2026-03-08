@@ -1,26 +1,70 @@
-@import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* --- BASE COLORS --- */
+  --bg-app: #000000;
+  --bg-card: #1C1C1E;
+  --bg-card-hover: #2C2C2E;
+  --bg-sidebar: #121212;
+  --bg-glass: rgba(28, 28, 30, 0.65);
+  
+  /* --- TYPOGRAPHY COLORS --- */
+  --text-primary: #FFFFFF;
+  --text-secondary: #8E8E93;
+  --text-tertiary: #48484A;
+
+  /* --- DATA COLORS --- */
+  --color-income: #30D158;   /* Neon Mint */
+  --color-expense: #FF453A;  /* Soft Red */
+  --color-brand: #0A84FF;    /* iOS Blue */
+  --color-warning: #FF9F0A;  /* Amber */
+  
+  /* --- LAYOUT & EFFECTS --- */
+  --radius-l: 24px;
+  --radius-m: 16px;
+  --radius-s: 12px;
+  
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --border-subtle: 1px solid rgba(255, 255, 255, 0.12);
+  --backdrop-blur: blur(20px);
+  
+  /* --- FONT --- */
+  --font-main: -apple-system, BlinkMacSystemFont, "San Francisco", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "Menlo", monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #444;
 }
